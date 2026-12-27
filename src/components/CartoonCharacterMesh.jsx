@@ -69,6 +69,15 @@ function createRobloxFaceTexture(mood = 'smile') {
     ctx.moveTo(300, 118);
     ctx.quadraticCurveTo(348, 92, 396, 138);
     ctx.stroke();
+  } else if (mood === 'yawn') {
+    ctx.fillStyle = '#2e0f0e';
+    ctx.beginPath();
+    ctx.ellipse(256, 356, 32, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d9534f';
+    ctx.beginPath();
+    ctx.ellipse(256, 380, 18, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.beginPath();
     ctx.moveTo(124, 162);
@@ -119,6 +128,26 @@ function createRobloxFaceTexture(mood = 'smile') {
   } else if (mood === 'scared') {
     drawEye(166, 214, 38, 46, 0, -4, true);
     drawEye(346, 214, 38, 46, 0, -4, true);
+  } else if (mood === 'yawn') {
+    // Sleepy closed eye arcs while yawning
+    ctx.strokeStyle = '#1b1410';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(166, 232, 26, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(346, 232, 26, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  } else if (mood === 'yawn') {
+    ctx.fillStyle = '#2e0f0e';
+    ctx.beginPath();
+    ctx.ellipse(256, 356, 32, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d9534f';
+    ctx.beginPath();
+    ctx.ellipse(256, 380, 18, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     drawEye(166, 224, 28, 30, 0, 0);
     drawEye(346, 224, 28, 30, 0, 0);
@@ -157,6 +186,15 @@ function createRobloxFaceTexture(mood = 'smile') {
     ctx.quadraticCurveTo(238, 336, 262, 354);
     ctx.quadraticCurveTo(288, 370, 314, 344);
     ctx.stroke();
+  } else if (mood === 'yawn') {
+    ctx.fillStyle = '#2e0f0e';
+    ctx.beginPath();
+    ctx.ellipse(256, 356, 32, 42, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d9534f';
+    ctx.beginPath();
+    ctx.ellipse(256, 380, 18, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -185,24 +223,69 @@ function createRobloxShirtTexture() {
   ctx.fillStyle = '#e5dcc5';
   ctx.fillRect(0, 0, 256, 256);
 
-  ctx.fillStyle = '#4a2c1d';
-  ctx.fillRect(108, 0, 40, 58);
-  ctx.fillRect(72, 0, 112, 22);
+  // Subtle ribbed hem at bottom
+  ctx.fillStyle = '#d6cbb0';
+  ctx.fillRect(0, 232, 256, 24);
 
+  // White undershirt peeking at collar
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(96, 0);
+  ctx.lineTo(160, 0);
+  ctx.lineTo(128, 34);
+  ctx.closePath();
+  ctx.fill();
+
+  // Brown collar + placket
+  ctx.fillStyle = '#4a2c1d';
+  ctx.fillRect(112, 14, 32, 54);
+  ctx.beginPath();
+  ctx.moveTo(68, 0);
+  ctx.lineTo(112, 26);
+  ctx.lineTo(112, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(188, 0);
+  ctx.lineTo(144, 26);
+  ctx.lineTo(144, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Two small placket buttons
+  ctx.fillStyle = '#24140c';
+  ctx.beginPath();
+  ctx.arc(128, 36, 3.5, 0, Math.PI * 2);
+  ctx.arc(128, 54, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Red Polo pony emblem on upper chest
   ctx.fillStyle = '#b91c1c';
   ctx.beginPath();
-  ctx.arc(184, 72, 9, 0, Math.PI * 2);
+  ctx.ellipse(184, 72, 6, 10, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(187, 60, 3.5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#3b2417';
-  ctx.font = 'bold 44px Georgia, serif';
+  ctx.font = 'bold 42px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('POLO', 128, 134);
+  ctx.fillText('POLO', 128, 140);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+const RobloxClawHand = ({ color, handTipRef }) => (
+  <group ref={handTipRef} position={[0, -1.03, 0]}>
+    <mesh rotation={[0, Math.PI / 2, -Math.PI * 0.72]}>
+      <torusGeometry args={[0.12, 0.075, 10, 18, Math.PI * 1.45]} />
+      <meshStandardMaterial color={color} roughness={0.4} />
+    </mesh>
+  </group>
+);
 
 const RobloxCharacterMesh = ({
   mood = 'smile',
@@ -218,6 +301,7 @@ const RobloxCharacterMesh = ({
   const confusedTex = useMemo(() => createRobloxFaceTexture('confused'), []);
   const scaredTex = useMemo(() => createRobloxFaceTexture('scared'), []);
   const effortTex = useMemo(() => createRobloxFaceTexture('effort'), []);
+  const yawnTex = useMemo(() => createRobloxFaceTexture('yawn'), []);
   const shirtTex = useMemo(() => createRobloxShirtTexture(), []);
 
   const skinColor = '#d4956a';
@@ -248,7 +332,9 @@ const RobloxCharacterMesh = ({
                   ? effortTex
                   : mood === 'confused'
                     ? confusedTex
-                    : smileTex
+                    : mood === 'yawn'
+                      ? yawnTex
+                      : smileTex
             }
             roughness={0.4}
           />
@@ -256,6 +342,7 @@ const RobloxCharacterMesh = ({
         <RoundedBox args={[0.84, 0.28, 0.84]} radius={0.1} position={[0, 0.35, -0.02]}>
           <meshStandardMaterial color={hairColor} roughness={0.7} />
         </RoundedBox>
+        {/* Curly bangs + sideburns */}
         <mesh position={[-0.24, 0.42, 0.22]}>
           <sphereGeometry args={[0.18, 12, 12]} />
           <meshStandardMaterial color={hairColor} roughness={0.7} />
@@ -268,6 +355,12 @@ const RobloxCharacterMesh = ({
           <sphereGeometry args={[0.17, 12, 12]} />
           <meshStandardMaterial color={hairColor} roughness={0.7} />
         </mesh>
+        <RoundedBox args={[0.1, 0.36, 0.26]} radius={0.04} position={[-0.38, 0.14, -0.06]}>
+          <meshStandardMaterial color={hairColor} roughness={0.7} />
+        </RoundedBox>
+        <RoundedBox args={[0.1, 0.36, 0.26]} radius={0.04} position={[0.38, 0.14, -0.06]}>
+          <meshStandardMaterial color={hairColor} roughness={0.7} />
+        </RoundedBox>
         <RoundedBox args={[0.84, 0.46, 0.22]} radius={0.06} position={[0, 0.16, -0.34]}>
           <meshStandardMaterial color={hairColor} roughness={0.7} />
         </RoundedBox>
@@ -275,22 +368,24 @@ const RobloxCharacterMesh = ({
 
       {/* RIGHT ARM */}
       <group ref={rightArmRef} position={[-0.78, 0.9, 0]}>
-        <RoundedBox args={[0.42, 1.0, 0.44]} radius={0.08} position={[0, -0.45, 0]}>
+        <RoundedBox args={[0.42, 0.88, 0.44]} radius={0.08} position={[0, -0.39, 0]}>
           <meshStandardMaterial color={sleeveColor} roughness={0.5} />
         </RoundedBox>
-        <RoundedBox ref={handTipRef} args={[0.36, 0.32, 0.36]} radius={0.1} position={[0, -1.02, 0]}>
-          <meshStandardMaterial color={skinColor} roughness={0.4} />
+        <RoundedBox args={[0.44, 0.12, 0.46]} radius={0.04} position={[0, -0.84, 0]}>
+          <meshStandardMaterial color="#3a2115" roughness={0.55} />
         </RoundedBox>
+        <RobloxClawHand color={skinColor} handTipRef={handTipRef} />
       </group>
 
       {/* LEFT ARM */}
       <group ref={leftArmRef} position={[0.78, 0.9, 0]}>
-        <RoundedBox args={[0.42, 1.0, 0.44]} radius={0.08} position={[0, -0.45, 0]}>
+        <RoundedBox args={[0.42, 0.88, 0.44]} radius={0.08} position={[0, -0.39, 0]}>
           <meshStandardMaterial color={sleeveColor} roughness={0.5} />
         </RoundedBox>
-        <RoundedBox args={[0.36, 0.32, 0.36]} radius={0.1} position={[0, -1.02, 0]}>
-          <meshStandardMaterial color={skinColor} roughness={0.4} />
+        <RoundedBox args={[0.44, 0.12, 0.46]} radius={0.04} position={[0, -0.84, 0]}>
+          <meshStandardMaterial color="#3a2115" roughness={0.55} />
         </RoundedBox>
+        <RobloxClawHand color={skinColor} />
       </group>
 
       {/* LEGS */}
@@ -303,6 +398,9 @@ const RobloxCharacterMesh = ({
             <RoundedBox args={[0.5, 0.28, 0.58]} radius={0.06} position={[0, -1.04, 0.04]}>
               <meshStandardMaterial color={shoeColor} roughness={0.5} />
             </RoundedBox>
+            <RoundedBox args={[0.48, 0.16, 0.18]} radius={0.05} position={[0, -1.09, 0.28]}>
+              <meshStandardMaterial color="#ffffff" roughness={0.35} />
+            </RoundedBox>
             <RoundedBox args={[0.51, 0.1, 0.6]} radius={0.03} position={[0, -1.16, 0.04]}>
               <meshStandardMaterial color="#ffffff" roughness={0.4} />
             </RoundedBox>
@@ -314,6 +412,9 @@ const RobloxCharacterMesh = ({
             </RoundedBox>
             <RoundedBox args={[0.5, 0.28, 0.58]} radius={0.06} position={[0, -1.04, 0.04]}>
               <meshStandardMaterial color={shoeColor} roughness={0.5} />
+            </RoundedBox>
+            <RoundedBox args={[0.48, 0.16, 0.18]} radius={0.05} position={[0, -1.09, 0.28]}>
+              <meshStandardMaterial color="#ffffff" roughness={0.35} />
             </RoundedBox>
             <RoundedBox args={[0.51, 0.1, 0.6]} radius={0.03} position={[0, -1.16, 0.04]}>
               <meshStandardMaterial color="#ffffff" roughness={0.4} />

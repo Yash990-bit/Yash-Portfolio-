@@ -13,8 +13,8 @@
 :root {
   font-family: 'Inter', sans-serif;
   color-scheme: dark;
-  background-color: #050505;
-  color: #f8f9fa;
+  background-color: #0a0807;
+  color: #f8f5ef;
 }
 
 body,
@@ -36,10 +36,8 @@ html {
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(20, 15, 12, 0.85);
+  border: 1px solid rgba(229, 220, 197, 0.12);
 }
 
 .terminal-text {

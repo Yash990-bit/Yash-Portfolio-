@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Matter from 'matter-js';
 import SkillsCannonBuddy from './SkillsCannonBuddy';
+import StaggeredHeading from './StaggeredHeading';
 import {
   SiReact,
   SiTailwindcss,
@@ -182,7 +183,7 @@ const SkillsPlayground = () => {
           const dom = itemsRef.current[i];
           if (dom) {
             const { x, y } = body.position;
-            dom.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${body.angle}rad)`;
+            dom.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0) rotate(${body.angle}rad)`;
           }
 
           // When a skill block falls/rolls near Roblox at the bottom-center, kick/bounce it back up!
@@ -294,15 +295,10 @@ const SkillsPlayground = () => {
   return (
     <section className="py-24 bg-transparent text-white relative z-20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 mb-12 text-center">
-        <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
+        <p className="text-xs font-bold tracking-[0.25em] text-[#d4956a] uppercase mb-3">
           04 — Technical Skills
         </p>
-        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter">
-          Stack &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Proficiency</span>
-        </h2>
-        <p className="text-white/45 mt-4 max-w-xl mx-auto text-sm">
-          Drag, throw, and explore technical expertise
-        </p>
+        <StaggeredHeading primary="Stack & " accent="Proficiency" className="text-4xl md:text-6xl font-bold tracking-tighter text-white" />
       </div>
 
       <div className="relative">
@@ -353,7 +349,7 @@ const SkillsPlayground = () => {
           <div
             key={i}
             ref={el => itemsRef.current[i] = el}
-            className="absolute top-0 left-0 w-[108px] h-[108px] flex flex-col items-center justify-center p-3 rounded-2xl bg-white/[0.05] backdrop-blur-sm border border-white/10 pointer-events-none select-none transition-shadow duration-300 text-center"
+            className="absolute top-0 left-0 w-[108px] h-[108px] flex flex-col items-center justify-center p-3 rounded-2xl bg-[#16110e]/95 border border-[#e5dcc5]/15 pointer-events-none select-none text-center will-change-transform"
             style={{ boxShadow: `0 4px 12px ${skill.color}20` }}
           >
             <skill.icon className="text-3xl mb-2" style={{ color: skill.color }} />

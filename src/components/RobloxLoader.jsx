@@ -232,8 +232,8 @@ const RobloxRig = ({ phaseRef, onHandScreenPos }) => {
 
     if (phase === 'walk') {
       if (walkStartRef.current === null) walkStartRef.current = t;
-      // Slower, natural 3.8s walk across the screen
-      const walkProgress = Math.min(1, (t - walkStartRef.current) / 3.8);
+      // Smooth 3.2s walk across the screen
+      const walkProgress = Math.min(1, (t - walkStartRef.current) / 3.2);
       const eased = walkProgress < 0.5
         ? 2 * walkProgress * walkProgress
         : 1 - Math.pow(-2 * walkProgress + 2, 2) / 2;
@@ -360,7 +360,10 @@ const RobloxRig = ({ phaseRef, onHandScreenPos }) => {
 const RobloxLoader = ({ onComplete }) => {
   // Phases: 'walk' (0..3.9s) -> 'turn' (3.9..4.6s) -> 'wave' (4.6..5.5s) -> 'confused' (5.5..6.8s) -> 'fall' (6.8..8.0s) -> 'reveal' (8.0..8.8s)
   const [phase, setPhase] = useState('walk');
+  const [canvasReady, setCanvasReady] = useState(false);
   const phaseRef = useRef('walk');
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const pathRef = useRef(null);
   const bannerRef = useRef(null);
   const releasedHandRef = useRef(null);
@@ -368,12 +371,13 @@ const RobloxLoader = ({ onComplete }) => {
   phaseRef.current = phase;
 
   useEffect(() => {
-    const tTurn = setTimeout(() => setPhase('turn'), 3900);
-    const tWave = setTimeout(() => setPhase('wave'), 4600);
-    const tConfused = setTimeout(() => setPhase('confused'), 5500);
-    const tFall = setTimeout(() => setPhase('fall'), 6800);
-    const tReveal = setTimeout(() => setPhase('reveal'), 8000);
-    const tDone = setTimeout(() => onComplete?.(), 8800);
+    if (!canvasReady) return;
+    const tTurn = setTimeout(() => setPhase('turn'), 3400);
+    const tWave = setTimeout(() => setPhase('wave'), 4000);
+    const tConfused = setTimeout(() => setPhase('confused'), 4900);
+    const tFall = setTimeout(() => setPhase('fall'), 6100);
+    const tReveal = setTimeout(() => setPhase('reveal'), 7200);
+    const tDone = setTimeout(() => onCompleteRef.current?.(), 7900);
 
     return () => {
       clearTimeout(tTurn);
@@ -383,7 +387,7 @@ const RobloxLoader = ({ onComplete }) => {
       clearTimeout(tReveal);
       clearTimeout(tDone);
     };
-  }, [onComplete]);
+  }, [canvasReady]);
 
   // Update SVG thread + PORTFOLIO banner directly from the 3D hand's live screen coordinates
   const handleHandScreenPos = (hx, hy) => {
@@ -426,21 +430,17 @@ const RobloxLoader = ({ onComplete }) => {
 
   return (
     <motion.div
-      initial={{ y: '0%', filter: 'blur(0px)' }}
-      animate={
-        isRevealing
-          ? { y: '-100%', filter: 'blur(6px)' }
-          : { y: '0%', filter: 'blur(0px)' }
-      }
+      initial={{ y: '0%' }}
+      animate={isRevealing ? { y: '-100%' } : { y: '0%' }}
       transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-50 bg-[#050505] overflow-hidden select-none border-b border-white/40 shadow-[0_24px_90px_rgba(255,255,255,0.2)]"
+      className="fixed inset-0 z-50 bg-[#0a0807] overflow-hidden select-none border-b border-[#e5dcc5]/30 shadow-[0_24px_90px_rgba(229,220,197,0.15)]"
     >
-      {/* Subtle grid background */}
+      {/* Subtle warm grid background */}
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 55% 45%, rgba(34,211,238,0.16), transparent 60%), linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+            'radial-gradient(circle at 55% 45%, rgba(212,149,106,0.16), transparent 60%), linear-gradient(to right, rgba(229,220,197,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(229,220,197,0.04) 1px, transparent 1px)',
           backgroundSize: '100% 100%, 48px 48px, 48px 48px',
         }}
       />
@@ -448,26 +448,26 @@ const RobloxLoader = ({ onComplete }) => {
       {/* Skip button */}
       <button
         onClick={() => onComplete?.()}
-        className="absolute top-6 right-6 z-40 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 text-xs font-mono text-white/65 hover:text-white transition-colors cursor-pointer"
+        className="absolute top-6 right-6 z-40 px-4 py-1.5 rounded-full border border-[#e5dcc5]/20 bg-white/5 hover:bg-white/15 text-xs font-mono text-[#e5dcc5]/80 hover:text-white transition-colors cursor-pointer"
       >
         Skip →
       </button>
 
-      {/* Real 3D Three.js Canvas with Motion Blur during backward warp */}
+      {/* Real 3D Three.js Canvas (no CSS blur filter for smooth 60fps) */}
       <motion.div
-        className="absolute inset-0 z-10"
-        animate={
-          isFalling
-            ? { filter: 'blur(3.5px)', scale: 1.04 }
-            : { filter: 'blur(0px)', scale: 1 }
-        }
+        className="absolute inset-0 z-10 will-change-transform"
+        animate={isFalling ? { scale: 1.04 } : { scale: 1 }}
         transition={{ duration: 0.45, ease: 'easeIn' }}
       >
-        <Canvas camera={{ position: [0, 0.2, 7.0], fov: 42 }} dpr={[1, 2]}>
+        <Canvas
+          camera={{ position: [0, 0.2, 7.0], fov: 42 }}
+          dpr={[1, 1.5]}
+          onCreated={() => setCanvasReady(true)}
+        >
           <ambientLight intensity={0.85} />
           <directionalLight position={[4, 6, 5]} intensity={1.4} color="#ffffff" />
-          <directionalLight position={[-5, 2, -2]} intensity={0.7} color="#22d3ee" />
-          <pointLight position={[2, -1, 3]} intensity={0.5} color="#a855f7" />
+          <directionalLight position={[-5, 2, -2]} intensity={0.7} color="#e5dcc5" />
+          <pointLight position={[2, -1, 3]} intensity={0.5} color="#4b6fa5" />
           <RobloxRig phaseRef={phaseRef} onHandScreenPos={handleHandScreenPos} />
         </Canvas>
       </motion.div>
@@ -581,11 +581,10 @@ const RobloxLoader = ({ onComplete }) => {
                       y: '85vh',
                       x: fall.dx,
                       rotate: fall.rot,
-                      scaleY: 1.35,
-                      filter: 'blur(3px)',
+                      scaleY: 1.25,
                       opacity: 0,
                     }
-                  : { y: 0, rotate: idx % 2 === 0 ? -3 : 3, scaleY: 1, filter: 'blur(0px)', opacity: 1 }
+                  : { y: 0, rotate: idx % 2 === 0 ? -3 : 3, scaleY: 1, opacity: 1 }
               }
               transition={
                 isSnapped

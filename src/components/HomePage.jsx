@@ -15,10 +15,10 @@ import RobloxHeroBuddy from './RobloxHeroBuddy';
 import { SiGithub, SiLinkedin, SiLeetcode, SiCodeforces } from 'react-icons/si';
 
 const ROLES = [
-    "AI/ML Engineer",
+    "CS & AI Undergraduate",
     "Agentic Systems Builder",
     "Open Source Contributor",
-    "Backend & AI Infra Engineer",
+    "AI & Backend Builder",
 ];
 
 const FOCUS_AREAS = [
@@ -73,8 +73,8 @@ const HomePage = () => {
                     className="text-xl font-bold tracking-tight cursor-pointer hover:scale-105 transition-transform"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 >
-                    <span className="text-cyan-400">Yash</span>{' '}
-                    <span className="text-purple-500">Raghubanshi</span>
+                    <span className="text-[#e5dcc5]">Yash</span>{' '}
+                    <span className="text-[#d4956a]">Raghubanshi</span>
                 </div>
 
                 <div className="hidden lg:flex space-x-8 text-[11px] font-semibold text-white/60 uppercase tracking-widest">
@@ -89,7 +89,7 @@ const HomePage = () => {
                     onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
                     className="bg-[#1a1a1e] border border-white/10 py-2 px-5 rounded-2xl flex items-center gap-3 group hover:bg-[#25252b] hover:border-cyan-400/40 transition-all cursor-pointer"
                 >
-                    <div className="w-6 h-6 rounded-full bg-cyan-400/20 flex items-center justify-center text-cyan-400 font-bold group-hover:scale-110 transition-transform">
+                    <div className="w-6 h-6 rounded-full bg-[#d4956a]/20 flex items-center justify-center text-[#e5dcc5] font-bold group-hover:scale-110 transition-transform">
                         <span className="rotate-[-45deg] leading-none">→</span>
                     </div>
                     <span className="text-[13px] font-bold text-gray-200">Let&apos;s Talk</span>
@@ -103,7 +103,7 @@ const HomePage = () => {
                             <div className="mb-6 inline-flex items-center justify-center rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 backdrop-blur-md">
                                 <AnimatedShinyText className="inline-flex items-center gap-2 text-xs md:text-sm font-medium">
                                     <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-                                    <span>AI Engineer · Open Source Contributor · CS &amp; AI Undergraduate</span>
+                                    <span>CS &amp; AI Undergraduate · Open Source Contributor · AI/ML Builder</span>
                                 </AnimatedShinyText>
                             </div>
                         </BlurFade>
@@ -123,10 +123,10 @@ const HomePage = () => {
                             transition={{ duration: 0.7, delay: 0.15 }}
                             className="text-base sm:text-xl md:text-2xl text-white/75 font-normal max-w-2xl mx-auto lg:mx-0 leading-relaxed"
                         >
-                            Building intelligent systems at the intersection of{' '}
-                            <span className="text-cyan-400 font-medium">AI</span>,{' '}
-                            <span className="text-white font-medium">software engineering</span>, and{' '}
-                            <span className="text-purple-400 font-medium">open source</span>.
+                            Exploring, learning, and building real-world projects with{' '}
+                            <span className="text-[#e5dcc5] font-medium">AI</span>,{' '}
+                            <span className="text-white font-medium">code</span>, and{' '}
+                            <span className="text-[#7db3f5] font-medium">open source</span>.
                         </motion.p>
 
                         <motion.h2
@@ -135,8 +135,8 @@ const HomePage = () => {
                             transition={{ duration: 0.7, delay: 0.25 }}
                             className="text-xl md:text-3xl text-white/90 font-medium tracking-tight mt-5 h-[40px]"
                         >
-                            <span className="text-cyan-400">{text}</span>
-                            <span className="w-0.5 h-6 md:h-8 bg-cyan-400 ml-1.5 inline-block animate-pulse align-middle" />
+                            <span className="text-[#d4956a]">{text}</span>
+                            <span className="w-0.5 h-6 md:h-8 bg-[#e5dcc5] ml-1.5 inline-block animate-pulse align-middle" />
                         </motion.h2>
 
                         <motion.div
@@ -173,82 +173,72 @@ const HomePage = () => {
                                 href="/resume.html"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="bg-white/[0.03] px-10 py-3.5 rounded-full font-bold hover:bg-white/10 transition-all text-sm uppercase tracking-wider backdrop-blur-sm ring-1 ring-white/20 hover:ring-cyan-400/50 flex items-center justify-center cursor-pointer"
+                                className="bg-white/[0.03] px-10 py-3.5 rounded-full font-bold hover:bg-white/10 transition-all text-sm uppercase tracking-wider backdrop-blur-sm ring-1 ring-white/20 hover:ring-[#e5dcc5]/50 flex items-center justify-center cursor-pointer"
                             >
                                 My Resume
                             </a>
                         </motion.div>
-
-                        <motion.div
-                            initial={{ opacity: 0, y: 24 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.7, delay: 0.55 }}
-                            className="flex items-center justify-center lg:justify-start mt-9"
-                        >
-                            <Dock iconSize={42} iconMagnification={58} iconDistance={120} className="mx-0">
-                                <DockIcon className="bg-white/5 hover:bg-white/15 border border-white/10">
-                                    <a
-                                        href="https://github.com/Yash990-bit"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="GitHub"
-                                        title="GitHub"
-                                        className="flex h-full w-full items-center justify-center text-white/75 hover:text-white transition-colors"
-                                    >
-                                        <SiGithub className="text-lg" />
-                                    </a>
-                                </DockIcon>
-                                <DockIcon className="bg-white/5 hover:bg-cyan-500/20 border border-white/10">
-                                    <a
-                                        href="https://www.linkedin.com/in/yash-raghubanshi-ba9ba630b/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="LinkedIn"
-                                        title="LinkedIn"
-                                        className="flex h-full w-full items-center justify-center text-white/75 hover:text-cyan-300 transition-colors"
-                                    >
-                                        <SiLinkedin className="text-lg" />
-                                    </a>
-                                </DockIcon>
-                                <DockIcon className="bg-white/5 hover:bg-orange-500/20 border border-white/10">
-                                    <a
-                                        href="https://leetcode.com/u/yash_ragh_08/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="LeetCode"
-                                        title="LeetCode"
-                                        className="flex h-full w-full items-center justify-center text-white/75 hover:text-orange-400 transition-colors"
-                                    >
-                                        <SiLeetcode className="text-lg" />
-                                    </a>
-                                </DockIcon>
-                                <DockIcon className="bg-white/5 hover:bg-purple-500/20 border border-white/10">
-                                    <a
-                                        href="https://codeforces.com/profile/yash_900"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="Codeforces"
-                                        title="Codeforces"
-                                        className="flex h-full w-full items-center justify-center text-white/75 hover:text-purple-300 transition-colors"
-                                    >
-                                        <SiCodeforces className="text-lg" />
-                                    </a>
-                                </DockIcon>
-                            </Dock>
-                        </motion.div>
                     </div>
 
-                    {/* Interactive 3D Roblox Character in Hero */}
+                    {/* Interactive Roblox Character + Social Dock balanced on right */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.8, delay: 0.25 }}
-                        className="lg:col-span-4 flex flex-col items-center justify-center"
+                        className="lg:col-span-4 flex flex-col items-center justify-center gap-4"
                     >
                         <RobloxHeroBuddy />
-                        <span className="text-[11px] font-mono text-white/35 mt-1">
-                            Hover to wave
-                        </span>
+
+                        <Dock iconSize={40} iconMagnification={54} iconDistance={110} className="mx-auto bg-[#16110e]/70 border-[#e5dcc5]/15">
+                            <DockIcon className="bg-white/5 hover:bg-white/15 border border-white/10">
+                                <a
+                                    href="https://github.com/Yash990-bit"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="GitHub"
+                                    title="GitHub"
+                                    className="flex h-full w-full items-center justify-center text-white/75 hover:text-[#e5dcc5] transition-colors"
+                                >
+                                    <SiGithub className="text-lg" />
+                                </a>
+                            </DockIcon>
+                            <DockIcon className="bg-white/5 hover:bg-[#4b6fa5]/25 border border-white/10">
+                                <a
+                                    href="https://www.linkedin.com/in/yash-raghubanshi-ba9ba630b/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="LinkedIn"
+                                    title="LinkedIn"
+                                    className="flex h-full w-full items-center justify-center text-white/75 hover:text-[#7db3f5] transition-colors"
+                                >
+                                    <SiLinkedin className="text-lg" />
+                                </a>
+                            </DockIcon>
+                            <DockIcon className="bg-white/5 hover:bg-[#d4956a]/20 border border-white/10">
+                                <a
+                                    href="https://leetcode.com/u/yash_ragh_08/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="LeetCode"
+                                    title="LeetCode"
+                                    className="flex h-full w-full items-center justify-center text-white/75 hover:text-[#d4956a] transition-colors"
+                                >
+                                    <SiLeetcode className="text-lg" />
+                                </a>
+                            </DockIcon>
+                            <DockIcon className="bg-white/5 hover:bg-[#4b6fa5]/25 border border-white/10">
+                                <a
+                                    href="https://codeforces.com/profile/yash_900"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Codeforces"
+                                    title="Codeforces"
+                                    className="flex h-full w-full items-center justify-center text-white/75 hover:text-[#7db3f5] transition-colors"
+                                >
+                                    <SiCodeforces className="text-lg" />
+                                </a>
+                            </DockIcon>
+                        </Dock>
                     </motion.div>
                 </div>
 

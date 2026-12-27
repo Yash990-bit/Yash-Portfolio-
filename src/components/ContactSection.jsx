@@ -1,20 +1,80 @@
-import React, { useState } from 'react';
-import AnimatedBackground from './AnimatedBackground';
-
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BorderBeam } from './magicui/BorderBeam';
 import { ShimmerButton } from './magicui/ShimmerButton';
-
-
+import ContactMailBuddy from './ContactMailBuddy';
+import StaggeredHeading from './StaggeredHeading';
 
 const ContactSection = () => {
+    const sectionRef = useRef(null);
+    const buddyFlightRef = useRef(null);
+    const flightRafRef = useRef(null);
     const [formStatus, setFormStatus] = useState('idle'); // 'idle' | 'sending' | 'success' | 'error'
+    const [mailStage, setMailStage] = useState('idle'); // 'idle' | 'ride' | 'gone'
+    const mailTimersRef = useRef([]);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         subject: 'General Inquiry',
         message: ''
     });
+
+    useEffect(() => {
+        return () => {
+            mailTimersRef.current.forEach(clearTimeout);
+            if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
+        };
+    }, []);
+
+    const triggerMailCarrier = () => {
+        if (mailStage === 'ride') return;
+        mailTimersRef.current.forEach(clearTimeout);
+        mailTimersRef.current = [];
+        setMailStage('ride');
+
+        // Ultra-smooth continuous trigonometric loop around Contact, then seamless upward exit
+        const duration = 4800;
+        const start = performance.now();
+        const w = Math.min(window.innerWidth * 0.72, 920);
+
+        const step = (now) => {
+            const p = Math.min(1, (now - start) / duration);
+            // Smooth cosine ease-in-out
+            const u = 0.5 - 0.5 * Math.cos(p * Math.PI);
+
+            // Parametric full loop starting at exact (0, 0) + smoothstep upward exit after 72%
+            const theta = u * Math.PI * 2;
+            let x = (1 - Math.cos(theta)) * (w * 0.48);
+            let y = Math.sin(theta) * 150 - (1 - Math.cos(theta)) * 120;
+
+            if (p > 0.72) {
+                const exitP = (p - 0.72) / 0.28;
+                const exitEase = exitP * exitP * (3 - 2 * exitP);
+                x += exitEase * 260;
+                y -= exitEase * 420;
+            }
+
+            const scale = p > 0.78 ? 1 - ((p - 0.78) / 0.22) * 0.35 : 1;
+            const opacity = p > 0.85 ? Math.max(0, 1 - (p - 0.85) / 0.15) : 1;
+
+            if (buddyFlightRef.current) {
+                buddyFlightRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+                buddyFlightRef.current.style.opacity = String(opacity);
+            }
+
+            if (p < 1) {
+                flightRafRef.current = requestAnimationFrame(step);
+            } else {
+                if (buddyFlightRef.current) {
+                    buddyFlightRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+                    buddyFlightRef.current.style.opacity = '1';
+                }
+                setMailStage('idle');
+            }
+        };
+
+        flightRafRef.current = requestAnimationFrame(step);
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -24,6 +84,7 @@ const ContactSection = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setFormStatus('sending');
+        triggerMailCarrier();
 
         // Web3Forms API Endpoint
         // Note: You should replace 'YOUR_ACCESS_KEY_HERE' with your actual Web3Forms Access Key
@@ -63,7 +124,7 @@ const ContactSection = () => {
     };
 
     return (
-        <section id="contact" className="min-h-screen w-full relative flex items-center justify-center overflow-hidden py-20 bg-transparent">
+        <section ref={sectionRef} id="contact" className="min-h-screen w-full relative flex items-center justify-center overflow-x-clip py-20 bg-transparent">
 
             <div className="container mx-auto px-4 z-10 w-full max-w-5xl relative">
 
@@ -74,13 +135,14 @@ const ContactSection = () => {
                     viewport={{ once: true }}
                     className="text-center mb-12"
                 >
-                    <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
-                        08 — Contact
+                    <p className="text-xs font-bold tracking-[0.25em] text-[#d4956a] uppercase mb-3">
+                        05 — Contact
                     </p>
-                    <h2 className="text-4xl md:text-6xl font-light text-white leading-tight">
-                        Let&apos;s build something<br />
-                        <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">reliable together.</span>
-                    </h2>
+                    <StaggeredHeading
+                        primary="Let's build something "
+                        accent="reliable together."
+                        className="text-4xl md:text-6xl font-bold text-white leading-tight"
+                    />
                     <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-xs font-semibold">
                         <a href="https://github.com/Yash990-bit" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/75 hover:text-white hover:border-white/30 transition-all">
                             GitHub
@@ -94,7 +156,30 @@ const ContactSection = () => {
                     </div>
                 </motion.div>
 
-                {/* Glass Form */}
+                {/* Glass Form (Roblox pre-warmed behind card until Submit, then rides Mail Carrier out in a smooth loop!) */}
+                <div className="relative">
+                    <div
+                        className={`pointer-events-none absolute left-8 bottom-8 ${
+                            mailStage === 'ride' ? 'z-40 opacity-100' : 'z-0 opacity-0'
+                        }`}
+                    >
+                        <div
+                            ref={buddyFlightRef}
+                            className="pointer-events-none relative will-change-transform"
+                        >
+                            {mailStage === 'ride' && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white text-black text-xs font-extrabold shadow-[0_6px_20px_rgba(34,211,238,0.5)] whitespace-nowrap"
+                                >
+                                    Bye!
+                                </motion.div>
+                            )}
+                            <ContactMailBuddy stage={mailStage} />
+                        </div>
+                    </div>
+
                 <motion.form
                     initial="hidden"
                     whileInView="visible"
@@ -111,7 +196,7 @@ const ContactSection = () => {
                         }
                     }}
                     onSubmit={handleSubmit}
-                    className="space-y-6 glass p-8 rounded-3xl shadow-2xl relative overflow-hidden"
+                    className="relative z-10 w-full space-y-6 glass p-8 rounded-3xl shadow-2xl overflow-hidden"
                 >
                     <BorderBeam size={200} duration={10} colorFrom="#22d3ee" colorTo="#a855f7" />
                     {/* Top Row: 3 Columns */}
@@ -122,11 +207,12 @@ const ContactSection = () => {
                                 name="subject"
                                 value={formData.subject}
                                 onChange={handleChange}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-gray-400 focus:text-white focus:border-cyan-500/50 focus:outline-none appearance-none cursor-pointer transition-all backdrop-blur-sm"
+                                className="w-full bg-[#0d1117]/90 border border-white/10 rounded-xl px-4 py-4 text-white/85 focus:text-white focus:border-cyan-500/50 focus:outline-none appearance-none cursor-pointer transition-all backdrop-blur-sm"
                             >
-                                <option>Become a partner</option>
-                                <option>General Inquiry</option>
-                                <option>Project Proposal</option>
+                                <option value="General Inquiry" className="bg-[#0d1117] text-white">General Inquiry</option>
+                                <option value="Internship / Role Opportunity" className="bg-[#0d1117] text-white">Internship / Role Opportunity</option>
+                                <option value="AI / ML Project Collaboration" className="bg-[#0d1117] text-white">AI / ML Project Collaboration</option>
+                                <option value="Open Source" className="bg-[#0d1117] text-white">Open Source</option>
                             </select>
                             <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -190,7 +276,11 @@ const ContactSection = () => {
                         {formStatus === 'success' || formStatus === 'error' ? (
                             <button
                                 type="submit"
-                                className={`w-full py-4 rounded-xl font-bold transition-all duration-300 ${formStatus === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}
+                                className={`w-full py-4 rounded-xl font-bold transition-all duration-300 ${
+                                    formStatus === 'success'
+                                        ? 'bg-gradient-to-r from-[#e5dcc5] to-[#d4956a] text-[#1a120d] shadow-[0_0_24px_rgba(229,220,197,0.3)]'
+                                        : 'bg-red-500/90 text-white'
+                                }`}
                             >
                                 {formStatus === 'success' ? 'Message Sent Successfully!' : 'Error Sending Message'}
                             </button>
@@ -219,6 +309,7 @@ const ContactSection = () => {
                     </motion.div>
 
                 </motion.form>
+                </div>
 
             </div>
         </section>

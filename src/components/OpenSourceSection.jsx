@@ -42,8 +42,8 @@ const ECOSYSTEMS = [
         name: 'OpenTelemetry',
         subtitle: 'Observability · Instrumentation · SDK Engineering',
         icon: SiOpentelemetry,
-        accent: 'text-cyan-400',
-        gradient: '#22d3ee',
+        accent: 'text-[#7db3f5]',
+        gradient: '#4b6fa5',
         repos: [
             'OpenTelemetry Android',
             'OpenTelemetry Zig',
@@ -175,7 +175,7 @@ const OpenSourceSection = () => {
         <section ref={sectionRef} className="py-24 px-4 md:px-8 relative z-20 bg-transparent overflow-x-clip">
             <div className="max-w-7xl mx-auto relative">
                 <div ref={headingRef} className="text-center mb-16 relative">
-                    <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
+                    <p className="text-xs font-bold tracking-[0.25em] text-[#d4956a] uppercase mb-3">
                         03 — Open Source
                     </p>
 
@@ -221,7 +221,7 @@ const OpenSourceSection = () => {
                                         </motion.span>
                                     ))}
                                 </span>
-                                <span className="inline-flex text-cyan-400">
+                                <span className="inline-flex text-[#e5dcc5]">
                                     {CONTRIB_WORD.map((ch, i) => (
                                         <motion.span
                                             key={`con-${i}`}
@@ -256,9 +256,9 @@ const OpenSourceSection = () => {
                                 >
                                     <defs>
                                         <linearGradient id="os-thread-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stopColor="#fb923c" />
-                                            <stop offset="50%" stopColor="#22d3ee" />
-                                            <stop offset="100%" stopColor="#ffffff" />
+                                            <stop offset="0%" stopColor="#d4956a" />
+                                            <stop offset="50%" stopColor="#e5dcc5" />
+                                            <stop offset="100%" stopColor="#4b6fa5" />
                                         </linearGradient>
                                     </defs>
                                     <path

@@ -3,6 +3,7 @@ import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight, FaCheckCirc
 import { motion, AnimatePresence } from 'framer-motion';
 import { BorderBeam } from './magicui/BorderBeam';
 import { MagicCard } from './magicui/MagicCard';
+import StaggeredHeading from './StaggeredHeading';
 
 const projects = [
     {
@@ -107,40 +108,69 @@ const projects = [
             "Redis",
             "Python",
         ],
-        githubLink: "https://github.com/Yash990-bit",
+        githubLink: "https://github.com/Yash990-bit/newssnap-ai_2",
         liveLink: null,
         color: "orange",
+    },
+    {
+        id: "ai-harness",
+        number: "04",
+        title: "AI Harness",
+        subtitle: "Modular LLM & Agent Evaluation Harness",
+        category: "LLM Evaluation / AI Tooling",
+        description:
+            "Structured evaluation and testing harness for LLM prompts, tool-calling agents, and retrieval pipelines with reproducible benchmark runs and trace-level diagnostics.",
+        image:
+            "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop",
+        features: [
+            "Automated benchmark runners for prompts, RAG, and agent workflows",
+            "Structured evaluation metrics and regression checks across model runs",
+            "Traceable execution logs for debugging tool-use and retrieval quality",
+            "Extensible Python harness designed for fast local iteration",
+        ],
+        metrics: [],
+        metricNote: null,
+        techStack: [
+            "Python",
+            "LLMs",
+            "AI Agents",
+            "Evaluation",
+            "OpenTelemetry",
+        ],
+        githubLink: "https://github.com/Yash990-bit/ai-harness",
+        liveLink: null,
+        color: "purple",
     },
 ];
 
 const THEME_MAP = {
     purple: {
-        badge: 'border-purple-500/30 bg-purple-500/10 text-purple-300',
-        text: 'text-purple-400',
-        button: 'bg-purple-500 hover:bg-purple-400 text-white',
-        glow: 'from-purple-500/30 to-cyan-500/20',
-        dot: 'bg-purple-500',
+        badge: 'border-[#d4956a]/35 bg-[#d4956a]/10 text-[#e5dcc5]',
+        text: 'text-[#e5dcc5]',
+        button: 'bg-[#e5dcc5] hover:bg-[#f2ebda] text-[#1a120d]',
+        glow: 'from-[#d4956a]/30 to-[#4b6fa5]/20',
+        dot: 'bg-[#d4956a]',
     },
     cyan: {
-        badge: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-        text: 'text-cyan-400',
-        button: 'bg-cyan-400 hover:bg-cyan-300 text-black',
-        glow: 'from-cyan-500/30 to-purple-500/20',
-        dot: 'bg-cyan-400',
+        badge: 'border-[#4b6fa5]/40 bg-[#4b6fa5]/15 text-[#93c5fd]',
+        text: 'text-[#7db3f5]',
+        button: 'bg-[#4b6fa5] hover:bg-[#5b82bd] text-white',
+        glow: 'from-[#4b6fa5]/30 to-[#e5dcc5]/15',
+        dot: 'bg-[#60a5fa]',
     },
     orange: {
-        badge: 'border-orange-500/30 bg-orange-500/10 text-orange-300',
-        text: 'text-orange-400',
-        button: 'bg-orange-400 hover:bg-orange-300 text-black',
-        glow: 'from-orange-500/30 to-purple-500/20',
-        dot: 'bg-orange-400',
+        badge: 'border-[#b91c1c]/40 bg-[#b91c1c]/15 text-[#fca5a5]',
+        text: 'text-[#e5dcc5]',
+        button: 'bg-[#e5dcc5] hover:bg-[#f2ebda] text-[#1a120d]',
+        glow: 'from-[#b91c1c]/25 to-[#d4956a]/20',
+        dot: 'bg-[#d4956a]',
     },
     green: {
-        badge: 'border-green-500/30 bg-green-500/10 text-green-300',
-        text: 'text-green-400',
-        button: 'bg-green-400 hover:bg-green-300 text-black',
-        glow: 'from-green-500/30 to-cyan-500/20',
-        dot: 'bg-green-400',
+        badge: 'border-[#4b6fa5]/40 bg-[#4b6fa5]/15 text-[#93c5fd]',
+        text: 'text-[#e5dcc5]',
+        button: 'bg-[#e5dcc5] hover:bg-[#f2ebda] text-[#1a120d]',
+        glow: 'from-[#4b6fa5]/25 to-[#d4956a]/20',
+        dot: 'bg-[#60a5fa]',
     },
 };
 
@@ -162,32 +192,10 @@ const ProjectsSection = () => {
         <section className="py-24 bg-transparent relative z-20">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
                 <div className="text-center mb-16">
-                    <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
+                    <p className="text-xs font-bold tracking-[0.25em] text-[#d4956a] uppercase mb-3">
                         02 — Featured Projects
                     </p>
-                    <h2 className="text-4xl md:text-6xl font-bold text-white">
-                        Measurable <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">AI Systems</span>
-                    </h2>
-                    <p className="mt-4 text-white/55 max-w-2xl mx-auto text-base md:text-lg">
-                        Production-oriented AI applications, hybrid retrieval pipelines, and time-series forecasting.
-                    </p>
-                </div>
-
-                {/* Quick Project Selector Tabs */}
-                <div className="flex flex-wrap justify-center gap-2.5 mb-12">
-                    {projects.map((proj, idx) => (
-                        <button
-                            key={proj.id}
-                            onClick={() => selectProject(idx)}
-                            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
-                                idx === currentIndex
-                                    ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.2)]'
-                                    : 'bg-white/[0.03] text-white/60 border-white/10 hover:text-white hover:border-white/30'
-                            }`}
-                        >
-                            {proj.number}. {proj.title}
-                        </button>
-                    ))}
+                    <StaggeredHeading primary="Measurable " accent="AI Systems" />
                 </div>
 
                 <div className="relative min-h-[540px]">
@@ -204,8 +212,8 @@ const ProjectsSection = () => {
                             <div className="lg:col-span-6 space-y-6">
                                 <div id="projects-landing-anchor" className="relative group">
                                     <div className={`absolute -inset-3 bg-gradient-to-r ${theme.glow} rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500`} />
-                                    <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#111113] aspect-video shadow-2xl">
-                                        <BorderBeam size={180} duration={7} colorFrom="#22d3ee" colorTo="#a855f7" />
+                                    <div className="relative rounded-3xl overflow-hidden border border-[#e5dcc5]/15 bg-[#13100e] aspect-video shadow-2xl">
+                                        <BorderBeam size={180} duration={7} colorFrom="#e5dcc5" colorTo="#4b6fa5" />
                                         <img
                                             src={currentProject.image}
                                             alt={currentProject.title}
@@ -213,7 +221,7 @@ const ProjectsSection = () => {
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-                                        <div className="absolute top-4 left-4 bg-black/65 backdrop-blur-md border border-white/15 px-3.5 py-1 rounded-full text-xs font-mono text-cyan-300">
+                                        <div className="absolute top-4 left-4 bg-black/65 backdrop-blur-md border border-[#e5dcc5]/20 px-3.5 py-1 rounded-full text-xs font-mono text-[#e5dcc5]">
                                             Project {currentProject.number}
                                         </div>
 

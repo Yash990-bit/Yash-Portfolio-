@@ -20,6 +20,7 @@ import { BorderBeam } from './magicui/BorderBeam';
 import { NumberTicker } from './magicui/NumberTicker';
 import AboutCardPeeker from './AboutCardPeeker';
 import SectionRobloxCompanion from './SectionRobloxCompanion';
+import StaggeredHeading from './StaggeredHeading';
 
 const ORBIT_SKILLS = [
     { icon: SiPython, name: 'Python', color: '#3776AB' },
@@ -104,9 +105,7 @@ const ProfileSection = () => {
                     <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
                         01 — About Me
                     </p>
-                    <h2 className="text-4xl md:text-6xl font-bold text-white">
-                        Engineering <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Beyond Prototypes</span>
-                    </h2>
+                    <StaggeredHeading primary="Engineering " accent="Beyond Prototypes" />
                 </div>
 
                 {/* Top Grid: Orbit Avatar + About Narrative */}
@@ -183,7 +182,7 @@ const ProfileSection = () => {
                             <BorderBeam size={160} duration={9} colorFrom="#22d3ee" colorTo="#a855f7" />
                             <div className="p-7 md:p-9 space-y-5">
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#d4956a]/15 text-[#e5dcc5] border border-[#d4956a]/30">
                                         India · Newton School of Technology, Rishihood University
                                     </span>
                                 </div>
@@ -195,7 +194,7 @@ const ProfileSection = () => {
                                     I build practical AI systems, with a focus on Generative AI, LLM applications, agentic workflows, retrieval-augmented generation, machine learning, and backend engineering. My work spans production-oriented AI applications, evaluation infrastructure, data-driven ML systems, and open-source software.
                                 </p>
                                 <p className="text-white/70 text-sm md:text-base leading-relaxed">
-                                    I actively contribute to projects across the <span className="text-cyan-300 font-medium">Jupyter</span> and <span className="text-purple-300 font-medium">OpenTelemetry</span> ecosystems, working on real engineering problems involving reliability, testing, developer experience, and system instrumentation. I&apos;m focused on building AI systems that are measurable, reliable, and ready for real-world workloads.
+                                    I actively contribute to projects across the <span className="text-[#e5dcc5] font-medium">Jupyter</span> and <span className="text-[#7db3f5] font-medium">OpenTelemetry</span> ecosystems, working on real engineering problems involving reliability, testing, developer experience, and system instrumentation. I&apos;m focused on building AI systems that are measurable, reliable, and ready for real-world workloads.
                                 </p>
 
                                 <div className="pt-2 border-t border-white/10">
@@ -246,7 +245,7 @@ const ProfileSection = () => {
                             <div className="p-6 md:p-8">
                                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-white/10 pb-4">
                                     <div>
-                                        <p className="text-[11px] uppercase tracking-[0.2em] text-purple-400 font-bold mb-1">
+                                        <p className="text-[11px] uppercase tracking-[0.2em] text-[#d4956a] font-bold mb-1">
                                             06 — Experience &amp; Recognition
                                         </p>
                                         <h3 className="text-xl font-bold text-white">Programs, Honors &amp; Education</h3>
@@ -340,7 +339,7 @@ const ProfileSection = () => {
                         <MagicCard gradientColor="#22d3ee" gradientFrom="#22d3ee" gradientTo="#f97316" className="relative">
                             <BorderBeam size={120} duration={8} colorFrom="#22d3ee" colorTo="#f97316" />
                             <div className="p-6 md:p-7">
-                                <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-400 font-bold mb-1">
+                                <p className="text-[11px] uppercase tracking-[0.2em] text-[#d4956a] font-bold mb-1">
                                     07 — Competitive Programming
                                 </p>
                                 <h3 className="text-xl font-bold text-white mb-5">Problem Solving Profiles</h3>
