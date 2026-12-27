@@ -19,14 +19,15 @@ function createRobloxFaceTexture(mood = 'smile') {
   ctx.ellipse(256, 286, 14, 18, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (mood === 'scared') {
+  if (mood === 'scared' || mood === 'effort') {
     ctx.fillStyle = '#7dd3fc';
     ctx.beginPath();
     ctx.moveTo(418, 128);
     ctx.quadraticCurveTo(442, 175, 418, 192);
     ctx.quadraticCurveTo(394, 175, 418, 128);
     ctx.fill();
-  } else {
+  }
+  if (mood !== 'scared') {
     ctx.fillStyle = 'rgba(225, 110, 95, 0.18)';
     ctx.beginPath();
     ctx.ellipse(122, 296, 36, 20, 0, 0, Math.PI * 2);
@@ -47,6 +48,16 @@ function createRobloxFaceTexture(mood = 'smile') {
     ctx.beginPath();
     ctx.moveTo(304, 172);
     ctx.quadraticCurveTo(348, 160, 392, 182);
+    ctx.stroke();
+  } else if (mood === 'effort') {
+    ctx.beginPath();
+    ctx.moveTo(122, 144);
+    ctx.lineTo(208, 170);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(390, 144);
+    ctx.lineTo(304, 170);
     ctx.stroke();
   } else if (mood === 'scared') {
     ctx.beginPath();
@@ -102,6 +113,9 @@ function createRobloxFaceTexture(mood = 'smile') {
   if (mood === 'confused') {
     drawEye(166, 222, 28, 30, 6, -4);
     drawEye(346, 226, 26, 24, 6, -2);
+  } else if (mood === 'effort') {
+    drawEye(166, 226, 28, 20, 4, 2);
+    drawEye(346, 226, 28, 20, 4, 2);
   } else if (mood === 'scared') {
     drawEye(166, 214, 38, 46, 0, -4, true);
     drawEye(346, 214, 38, 46, 0, -4, true);
@@ -121,6 +135,19 @@ function createRobloxFaceTexture(mood = 'smile') {
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(228, 314, 56, 12);
+  } else if (mood === 'effort') {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(190, 336, 132, 40, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#3a1d14';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(196, 356);
+    ctx.lineTo(316, 356);
+    ctx.lineWidth = 4;
+    ctx.stroke();
   } else if (mood === 'confused') {
     ctx.strokeStyle = '#3a1d14';
     ctx.lineWidth = 12;
@@ -190,6 +217,7 @@ const RobloxCharacterMesh = ({
   const smileTex = useMemo(() => createRobloxFaceTexture('smile'), []);
   const confusedTex = useMemo(() => createRobloxFaceTexture('confused'), []);
   const scaredTex = useMemo(() => createRobloxFaceTexture('scared'), []);
+  const effortTex = useMemo(() => createRobloxFaceTexture('effort'), []);
   const shirtTex = useMemo(() => createRobloxShirtTexture(), []);
 
   const skinColor = '#d4956a';
@@ -213,7 +241,15 @@ const RobloxCharacterMesh = ({
         <mesh position={[0, 0, 0.395]}>
           <planeGeometry args={[0.66, 0.66]} />
           <meshStandardMaterial
-            map={mood === 'scared' ? scaredTex : mood === 'confused' ? confusedTex : smileTex}
+            map={
+              mood === 'scared'
+                ? scaredTex
+                : mood === 'effort'
+                  ? effortTex
+                  : mood === 'confused'
+                    ? confusedTex
+                    : smileTex
+            }
             roughness={0.4}
           />
         </mesh>

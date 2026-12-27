@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import yashImage from '../assets/yash.png';
 import {
     SiPython,
@@ -83,6 +83,7 @@ const RECOGNITION = [
 const ProfileSection = () => {
     const [activeTab, setActiveTab] = useState('recognition');
     const [hoverCard, setHoverCard] = useState(null); // 'about' | 'recognition' | 'cp' | null
+    const recCardRef = useRef(null);
 
     const currentData = activeTab === 'education' ? EDUCATION : RECOGNITION;
     const companionMode =
@@ -95,7 +96,7 @@ const ProfileSection = () => {
                     : 'idle';
 
     return (
-        <section className="py-24 px-4 md:px-8 relative z-20 bg-transparent">
+        <section className="py-24 px-4 md:px-8 relative z-30 bg-transparent">
             <div className="max-w-7xl mx-auto">
 
                 {/* Section Header */}
@@ -229,6 +230,7 @@ const ProfileSection = () => {
 
                     {/* 06 — Experience & Recognition */}
                     <motion.div
+                        ref={recCardRef}
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
@@ -237,8 +239,8 @@ const ProfileSection = () => {
                         onMouseLeave={() => setHoverCard(null)}
                         className="lg:col-span-7 relative"
                     >
-                        <div className="pointer-events-none absolute -top-[88px] left-8 z-20 hidden sm:block">
-                            <SectionRobloxCompanion stateMode={companionMode} />
+                        <div className="pointer-events-none absolute -top-[88px] left-8 z-30 hidden sm:block">
+                            <SectionRobloxCompanion stateMode={companionMode} cardRef={recCardRef} />
                         </div>
                         <MagicCard gradientColor="#a855f7" gradientFrom="#a855f7" gradientTo="#22d3ee">
                             <div className="p-6 md:p-8">

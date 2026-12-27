@@ -147,14 +147,19 @@ const THEME_MAP = {
 const ProjectsSection = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
 
-    const nextProject = () => setCurrentIndex((prev) => (prev + 1) % projects.length);
-    const prevProject = () => setCurrentIndex((prev) => (prev - 1 + projects.length) % projects.length);
+    const selectProject = (idx) => {
+        setCurrentIndex(idx);
+        window.dispatchEvent(new CustomEvent('project-change', { detail: idx }));
+    };
+
+    const nextProject = () => selectProject((currentIndex + 1) % projects.length);
+    const prevProject = () => selectProject((currentIndex - 1 + projects.length) % projects.length);
 
     const currentProject = projects[currentIndex];
     const theme = THEME_MAP[currentProject.color] || THEME_MAP.cyan;
 
     return (
-        <section className="py-24 bg-transparent relative z-20 overflow-hidden">
+        <section className="py-24 bg-transparent relative z-20">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
                 <div className="text-center mb-16">
                     <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
@@ -173,7 +178,7 @@ const ProjectsSection = () => {
                     {projects.map((proj, idx) => (
                         <button
                             key={proj.id}
-                            onClick={() => setCurrentIndex(idx)}
+                            onClick={() => selectProject(idx)}
                             className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
                                 idx === currentIndex
                                     ? 'bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.2)]'
@@ -197,7 +202,7 @@ const ProjectsSection = () => {
                         >
                             {/* LEFT: Visual + Engineering Metrics */}
                             <div className="lg:col-span-6 space-y-6">
-                                <div className="relative group">
+                                <div id="projects-landing-anchor" className="relative group">
                                     <div className={`absolute -inset-3 bg-gradient-to-r ${theme.glow} rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500`} />
                                     <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#111113] aspect-video shadow-2xl">
                                         <BorderBeam size={180} duration={7} colorFrom="#22d3ee" colorTo="#a855f7" />
@@ -228,34 +233,6 @@ const ProjectsSection = () => {
                                         </button>
                                     </div>
                                 </div>
-
-                                {currentProject.metrics.length > 0 && (
-                                    <MagicCard gradientColor="#22d3ee" gradientFrom="#22d3ee" gradientTo="#a855f7">
-                                        <div className="p-5">
-                                            <div className="text-[11px] uppercase tracking-widest text-white/45 font-bold mb-3">
-                                                Engineering Metrics
-                                            </div>
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                                {currentProject.metrics.map((m) => (
-                                                    <div
-                                                        key={m.label}
-                                                        className="p-3 rounded-xl bg-white/[0.03] border border-white/10"
-                                                    >
-                                                        <div className={`text-base md:text-lg font-bold ${theme.text}`}>
-                                                            {m.value}
-                                                        </div>
-                                                        <div className="text-[11px] text-white/50 mt-0.5">{m.label}</div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                            {currentProject.metricNote && (
-                                                <p className="text-[11px] text-white/40 mt-3 italic">
-                                                    {currentProject.metricNote}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </MagicCard>
-                                )}
                             </div>
 
                             {/* RIGHT: Details */}
@@ -336,7 +313,7 @@ const ProjectsSection = () => {
                         {projects.map((proj, idx) => (
                             <button
                                 key={proj.id}
-                                onClick={() => setCurrentIndex(idx)}
+                                onClick={() => selectProject(idx)}
                                 aria-label={`Select ${proj.title}`}
                                 className={`h-1.5 rounded-full transition-all duration-300 ${
                                     idx === currentIndex

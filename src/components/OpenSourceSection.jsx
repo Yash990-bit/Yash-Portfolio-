@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SiJupyter, SiOpentelemetry, SiGithub } from 'react-icons/si';
 import { FaExternalLinkAlt, FaCodeBranch } from 'react-icons/fa';
+import { motion } from 'framer-motion';
 import { MagicCard } from './magicui/MagicCard';
 import { BorderBeam } from './magicui/BorderBeam';
 import { BlurFade } from './magicui/BlurFade';
+import OpenSourceStageBuddy from './OpenSourceStageBuddy';
 
 const ECOSYSTEMS = [
     {
@@ -88,17 +90,227 @@ const HIGHLIGHTS = [
     },
 ];
 
+const ECO_WORD = 'Ecosystem '.split('');
+const CONTRIB_WORD = 'Contributions'.split('');
+
 const OpenSourceSection = () => {
+    const sectionRef = useRef(null);
+    const headingRef = useRef(null);
+    const h2Ref = useRef(null);
+    const buddyWrapRef = useRef(null);
+    const canvasWrapRef = useRef(null);
+    const [arrived, setArrived] = useState(false);
+    const [stage, setStage] = useState('wave'); // 'wave' -> 'pull' -> 'hop' -> 'sit'
+    const [pullDist, setPullDist] = useState(420);
+    const [sitOffset, setSitOffset] = useState({ x: 420, y: 118 });
+
+    useEffect(() => {
+        const updateDist = () => {
+            const halfW = h2Ref.current ? h2Ref.current.offsetWidth / 2 : Math.min(340, window.innerWidth * 0.34);
+            setPullDist(Math.round(halfW + 145));
+        };
+        updateDist();
+        window.addEventListener('resize', updateDist);
+        return () => window.removeEventListener('resize', updateDist);
+    }, []);
+
+    useEffect(() => {
+        const el = headingRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setArrived(true);
+                } else if (entry.boundingClientRect.top > window.innerHeight) {
+                    setArrived(false);
+                }
+            },
+            { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!arrived) {
+            setStage('wave');
+            return;
+        }
+        setStage('wave');
+        const tPull = setTimeout(() => {
+            if (h2Ref.current) {
+                setPullDist(Math.round(h2Ref.current.offsetWidth / 2 + 145));
+            }
+            setStage('pull');
+        }, 1400);
+
+        const tHop = setTimeout(() => {
+            const otelEl = document.getElementById('opentelemetry-card');
+            const canvasEl = canvasWrapRef.current;
+            if (otelEl && canvasEl) {
+                const otelRect = otelEl.getBoundingClientRect();
+                const canvasRect = canvasEl.getBoundingClientRect();
+                const targetCenterX = otelRect.right - 88;
+                const targetHipY = otelRect.top + 6;
+                const currentCenterX = canvasRect.left + canvasRect.width / 2;
+                const currentHipY = canvasRect.top + canvasRect.height * 0.74;
+                const currentPullX = h2Ref.current ? Math.round(h2Ref.current.offsetWidth / 2 + 145) : pullDist;
+                setSitOffset({
+                    x: currentPullX + (targetCenterX - currentCenterX),
+                    y: targetHipY - currentHipY,
+                });
+            }
+            setStage('hop');
+        }, 6500);
+
+        const tSit = setTimeout(() => setStage('sit'), 7150);
+        return () => {
+            clearTimeout(tPull);
+            clearTimeout(tHop);
+            clearTimeout(tSit);
+        };
+    }, [arrived]);
+
     return (
-        <section className="py-24 px-4 md:px-8 relative z-20 bg-transparent">
-            <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-16">
+        <section ref={sectionRef} className="py-24 px-4 md:px-8 relative z-20 bg-transparent overflow-x-clip">
+            <div className="max-w-7xl mx-auto relative">
+                <div ref={headingRef} className="text-center mb-16 relative">
                     <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
                         03 — Open Source
                     </p>
-                    <h2 className="text-4xl md:text-6xl font-bold text-white">
-                        Ecosystem <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-cyan-400 to-purple-500">Contributions</span>
-                    </h2>
+
+                    {/* Center Hi! Wave -> Slow Thread Pull from Left to Center -> Hop & Sit on OpenTelemetry Card */}
+                    <div className="relative flex items-center justify-center min-h-[120px]">
+                        {/* Heading pulled from -pullDist to 0 (center) during pull/hop/sit */}
+                        <motion.div
+                            initial={{ x: -pullDist, opacity: 0 }}
+                            animate={
+                                !arrived || stage === 'wave'
+                                    ? { x: -pullDist, opacity: 0 }
+                                    : { x: 0, opacity: 1 }
+                            }
+                            transition={{
+                                x: { duration: 5.0, ease: 'linear' },
+                                opacity: { duration: 0.25, ease: 'easeOut' },
+                            }}
+                            className="relative inline-flex items-center"
+                        >
+                            <h2
+                                ref={h2Ref}
+                                className="text-2xl sm:text-4xl md:text-6xl font-bold text-white flex flex-nowrap justify-center items-baseline whitespace-nowrap"
+                            >
+                                <span className="inline-flex">
+                                    {ECO_WORD.map((ch, i) => (
+                                        <motion.span
+                                            key={`eco-${i}`}
+                                            animate={
+                                                stage === 'pull'
+                                                    ? {
+                                                        y: (i % 2 === 0 ? -1 : 1) * (7 + (i % 3) * 4),
+                                                        rotate: (i % 2 === 0 ? -1 : 1) * (5 + (i % 4) * 2),
+                                                    }
+                                                    : {
+                                                        y: (i % 2 === 0 ? -3 : 3),
+                                                        rotate: (i % 2 === 0 ? -2 : 2),
+                                                    }
+                                            }
+                                            transition={{ duration: 0.45, ease: 'easeOut' }}
+                                            className="inline-block"
+                                        >
+                                            {ch === ' ' ? '\u00A0' : ch}
+                                        </motion.span>
+                                    ))}
+                                </span>
+                                <span className="inline-flex text-cyan-400">
+                                    {CONTRIB_WORD.map((ch, i) => (
+                                        <motion.span
+                                            key={`con-${i}`}
+                                            animate={
+                                                stage === 'pull'
+                                                    ? {
+                                                        y: (i % 2 === 0 ? 1 : -1) * (7 + (i % 3) * 4),
+                                                        rotate: (i % 2 === 0 ? 1 : -1) * (5 + (i % 4) * 2),
+                                                    }
+                                                    : {
+                                                        y: (i % 2 === 0 ? 3 : -3),
+                                                        rotate: (i % 2 === 0 ? 2 : -2),
+                                                    }
+                                            }
+                                            transition={{ duration: 0.45, ease: 'easeOut' }}
+                                            className="inline-block"
+                                        >
+                                            {ch}
+                                        </motion.span>
+                                    ))}
+                                </span>
+                            </h2>
+
+                            {/* Curved SVG Thread anchored directly to the right edge of "Contributions" -> Roblox's hands */}
+                            <div className="absolute left-full top-1/2 -translate-y-1/2 ml-1 pointer-events-none">
+                                <motion.svg
+                                    viewBox="0 0 124 44"
+                                    animate={{ opacity: stage === 'pull' ? 1 : 0, scaleX: stage === 'pull' ? 1 : 0 }}
+                                    transition={{ duration: 0.25 }}
+                                    style={{ transformOrigin: 'left center' }}
+                                    className="w-[124px] h-11 overflow-visible"
+                                >
+                                    <defs>
+                                        <linearGradient id="os-thread-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stopColor="#fb923c" />
+                                            <stop offset="50%" stopColor="#22d3ee" />
+                                            <stop offset="100%" stopColor="#ffffff" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path
+                                        d="M 0 22 Q 62 36, 122 29"
+                                        fill="none"
+                                        stroke="url(#os-thread-grad)"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        style={{ filter: 'drop-shadow(0 0 8px rgba(34, 211, 238, 0.85))' }}
+                                    />
+                                    <circle cx="0" cy="22" r="3.5" fill="#fb923c" />
+                                </motion.svg>
+                            </div>
+                        </motion.div>
+
+                        {/* Roblox Character: starts in center waving "Hi!", then pulls thread right by +pullDist, then hops onto OpenTelemetry card */}
+                        <motion.div
+                            ref={buddyWrapRef}
+                            initial={{ x: 0, y: 0 }}
+                            animate={
+                                !arrived || stage === 'wave'
+                                    ? { x: 0, y: 0 }
+                                    : stage === 'pull'
+                                        ? { x: pullDist, y: 0 }
+                                        : stage === 'hop'
+                                            ? { x: (pullDist + sitOffset.x) * 0.5, y: sitOffset.y * 0.4 - 28 }
+                                            : { x: sitOffset.x, y: sitOffset.y }
+                            }
+                            transition={
+                                stage === 'pull'
+                                    ? { duration: 5.0, ease: 'linear' }
+                                    : { duration: 0.65, ease: 'easeOut' }
+                            }
+                            className="flex items-center absolute z-30 pointer-events-none"
+                        >
+                            {/* "Hi!" Speech Bubble during wave */}
+                            {stage === 'wave' && arrived && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 6, scale: 0.85 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    className="absolute -top-6 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white text-black text-xs font-extrabold tracking-wide shadow-[0_6px_20px_rgba(34,211,238,0.45)] whitespace-nowrap"
+                                >
+                                    Hi!
+                                </motion.div>
+                            )}
+
+                            <div ref={canvasWrapRef} className="shrink-0">
+                                <OpenSourceStageBuddy stage={stage} />
+                            </div>
+                        </motion.div>
+                    </div>
                     <p className="mt-4 text-white/55 max-w-2xl mx-auto text-base md:text-lg">
                         Contributing to real-world developer tooling, testing, reliability, and observability SDKs across Jupyter and OpenTelemetry.
                     </p>
@@ -109,6 +321,7 @@ const OpenSourceSection = () => {
                         const Icon = eco.icon;
                         return (
                             <BlurFade key={eco.name} delay={idx * 0.1}>
+                                <div id={eco.name === 'OpenTelemetry' ? 'opentelemetry-card' : undefined} className="h-full">
                                 <MagicCard gradientColor={eco.gradient} gradientFrom={eco.gradient} gradientTo="#a855f7" className="relative h-full">
                                     <BorderBeam size={150} duration={9} delay={idx * 2} colorFrom={eco.gradient} colorTo="#a855f7" />
                                     <div className="p-7 md:p-8 flex flex-col justify-between h-full space-y-6">
@@ -164,6 +377,7 @@ const OpenSourceSection = () => {
                                         </div>
                                     </div>
                                 </MagicCard>
+                                </div>
                             </BlurFade>
                         );
                     })}
