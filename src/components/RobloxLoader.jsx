@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { RoundedBox } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
+import CartoonCharacterMesh from './CartoonCharacterMesh';
 
 const LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O'];
 
@@ -18,7 +18,7 @@ const LETTER_FALL = [
   { dx: 64, rot: 56, delay: 0.11, dur: 0.97 },
 ];
 
-// High-detail expressive Roblox face texture ('smile' | 'confused' | 'surprised')
+// High-detail expressive Roblox face texture ('smile' | 'confused' | 'scared')
 function createFaceTexture(mood = 'smile') {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -27,8 +27,8 @@ function createFaceTexture(mood = 'smile') {
 
   // Warm skin gradient with subtle depth
   const skinGrad = ctx.createRadialGradient(256, 230, 40, 256, 256, 280);
-  skinGrad.addColorStop(0, '#dfa278');
-  skinGrad.addColorStop(1, '#c9865b');
+  skinGrad.addColorStop(0, mood === 'scared' ? '#d99e7e' : '#dfa278');
+  skinGrad.addColorStop(1, mood === 'scared' ? '#b87b5e' : '#c9865b');
   ctx.fillStyle = skinGrad;
   ctx.fillRect(0, 0, 512, 512);
 
@@ -38,12 +38,21 @@ function createFaceTexture(mood = 'smile') {
   ctx.ellipse(256, 286, 14, 18, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Soft cheek warmth
-  ctx.fillStyle = 'rgba(225, 110, 95, 0.18)';
-  ctx.beginPath();
-  ctx.ellipse(122, 296, 36, 20, 0, 0, Math.PI * 2);
-  ctx.ellipse(390, 296, 36, 20, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Soft cheek warmth (or sweat drop in scared)
+  if (mood === 'scared') {
+    ctx.fillStyle = '#7dd3fc';
+    ctx.beginPath();
+    ctx.moveTo(418, 128);
+    ctx.quadraticCurveTo(442, 175, 418, 192);
+    ctx.quadraticCurveTo(394, 175, 418, 128);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(225, 110, 95, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(122, 296, 36, 20, 0, 0, Math.PI * 2);
+    ctx.ellipse(390, 296, 36, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Expressive Eyebrows
   ctx.strokeStyle = '#1b1410';
@@ -51,7 +60,6 @@ function createFaceTexture(mood = 'smile') {
   ctx.lineCap = 'round';
 
   if (mood === 'confused') {
-    // Left eyebrow raised high, right eyebrow furrowed down
     ctx.beginPath();
     ctx.moveTo(120, 140);
     ctx.quadraticCurveTo(164, 102, 208, 136);
@@ -61,15 +69,15 @@ function createFaceTexture(mood = 'smile') {
     ctx.moveTo(304, 172);
     ctx.quadraticCurveTo(348, 160, 392, 182);
     ctx.stroke();
-  } else if (mood === 'surprised') {
+  } else if (mood === 'scared') {
     ctx.beginPath();
-    ctx.moveTo(122, 132);
-    ctx.quadraticCurveTo(166, 98, 208, 132);
+    ctx.moveTo(116, 138);
+    ctx.quadraticCurveTo(164, 92, 212, 118);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(304, 132);
-    ctx.quadraticCurveTo(346, 98, 390, 132);
+    ctx.moveTo(300, 118);
+    ctx.quadraticCurveTo(348, 92, 396, 138);
     ctx.stroke();
   } else {
     ctx.beginPath();
@@ -83,64 +91,59 @@ function createFaceTexture(mood = 'smile') {
     ctx.stroke();
   }
 
-  // Detailed Eyes (sclera + dark iris + dual catchlights)
-  const drawEye = (cx, cy, rx, ry, lookX = 0, lookY = 0) => {
-    // Eyelid crease
+  // Detailed Eyes
+  const drawEye = (cx, cy, rx, ry, lookX = 0, lookY = 0, tinyPupil = false) => {
     ctx.strokeStyle = 'rgba(110, 60, 35, 0.45)';
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.arc(cx, cy - 6, rx + 4, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
 
-    // White sclera
     ctx.fillStyle = '#fafafa';
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Dark brown iris
+    const irisScale = tinyPupil ? 0.38 : 0.68;
     ctx.fillStyle = '#241812';
     ctx.beginPath();
-    ctx.ellipse(cx + lookX, cy + lookY, rx * 0.68, ry * 0.78, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + lookX, cy + lookY, rx * irisScale, ry * (tinyPupil ? 0.42 : 0.78), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pupil
     ctx.fillStyle = '#090909';
     ctx.beginPath();
-    ctx.ellipse(cx + lookX, cy + lookY, rx * 0.36, ry * 0.44, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + lookX, cy + lookY, rx * (tinyPupil ? 0.2 : 0.36), ry * (tinyPupil ? 0.24 : 0.44), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Dual catchlights for lifelike look
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(cx + lookX - rx * 0.22, cy + lookY - ry * 0.24, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx + lookX + rx * 0.2, cy + lookY + ry * 0.22, 3.5, 0, Math.PI * 2);
+    ctx.arc(cx + lookX - rx * 0.18, cy + lookY - ry * 0.2, tinyPupil ? 5 : 7, 0, Math.PI * 2);
     ctx.fill();
   };
 
   if (mood === 'confused') {
     drawEye(166, 222, 28, 30, 6, -4);
     drawEye(346, 226, 26, 24, 6, -2);
-  } else if (mood === 'surprised') {
-    drawEye(166, 220, 32, 38, 0, 4);
-    drawEye(346, 220, 32, 38, 0, 4);
+  } else if (mood === 'scared') {
+    drawEye(166, 214, 38, 46, 0, -4, true);
+    drawEye(346, 214, 38, 46, 0, -4, true);
   } else {
     drawEye(166, 224, 28, 30, 0, 0);
     drawEye(346, 224, 28, 30, 0, 0);
   }
 
   // Mouth
-  if (mood === 'surprised') {
-    ctx.fillStyle = '#3a1512';
+  if (mood === 'scared') {
+    ctx.fillStyle = '#2e0f0e';
     ctx.beginPath();
-    ctx.ellipse(256, 356, 32, 42, 0, 0, Math.PI * 2);
+    ctx.ellipse(256, 360, 44, 52, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#b84a4a';
+    ctx.fillStyle = '#d9534f';
     ctx.beginPath();
-    ctx.ellipse(256, 378, 18, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(256, 388, 24, 16, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(228, 314, 56, 12);
   } else if (mood === 'confused') {
     ctx.strokeStyle = '#3a1d14';
     ctx.lineWidth = 12;
@@ -151,7 +154,6 @@ function createFaceTexture(mood = 'smile') {
     ctx.quadraticCurveTo(288, 370, 314, 344);
     ctx.stroke();
   } else {
-    // Natural friendly smile with teeth & lip line
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.moveTo(180, 326);
@@ -215,15 +217,10 @@ const RobloxRig = ({ phaseRef, onHandScreenPos }) => {
   const leftLegRef = useRef(null);
   const handTipRef = useRef(null);
 
-  const smileTex = useMemo(() => createFaceTexture('smile'), []);
-  const confusedTex = useMemo(() => createFaceTexture('confused'), []);
-  const surprisedTex = useMemo(() => createFaceTexture('surprised'), []);
-  const shirtTex = useMemo(() => createShirtTexture(), []);
-
   const [mood, setMood] = useState('smile');
 
   const walkStartRef = useRef(null);
-  const fallVelRef = useRef(0);
+  const warpVelRef = useRef(0);
   const vec = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
@@ -298,13 +295,38 @@ const RobloxRig = ({ phaseRef, onHandScreenPos }) => {
         headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, 0.22, 0.1);
         headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, 0.15, 0.1);
       }
-    } else if (phase === 'fall' || phase === 'exit') {
-      if (mood !== 'surprised') setMood('surprised');
-      // Realistic accelerating gravity!
-      fallVelRef.current += 28 * dt;
-      rootRef.current.position.y -= fallVelRef.current * dt;
-      rootRef.current.rotation.z -= 1.8 * dt;
-      rootRef.current.rotation.x += 0.9 * dt;
+    } else if (phase === 'fall' || phase === 'reveal') {
+      if (mood !== 'scared') setMood('scared');
+
+      // Smooth exponential backward Z-warp into the center (x = 0)
+      warpVelRef.current = Math.min(95, warpVelRef.current + (14 + warpVelRef.current * 2.6) * dt);
+      rootRef.current.position.z -= warpVelRef.current * dt;
+      rootRef.current.position.x = THREE.MathUtils.lerp(rootRef.current.position.x, 0, 1 - Math.exp(-5 * dt));
+      rootRef.current.position.y = THREE.MathUtils.lerp(rootRef.current.position.y, 0.1, 1 - Math.exp(-4 * dt)) + Math.sin(t * 22) * 0.04;
+
+      // Lean back & gentle spin as he warps backward
+      rootRef.current.rotation.x = THREE.MathUtils.lerp(rootRef.current.rotation.x, -0.5, 1 - Math.exp(-6 * dt));
+      rootRef.current.rotation.z = THREE.MathUtils.lerp(rootRef.current.rotation.z, Math.sin(t * 14) * 0.2, 1 - Math.exp(-8 * dt));
+      rootRef.current.rotation.y += 1.2 * dt;
+
+      // Panicked body movement: arms flailing up & legs kicking smoothly
+      if (rightArmRef.current) {
+        rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -2.35 + Math.sin(t * 20) * 0.6, 1 - Math.exp(-12 * dt));
+        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, Math.cos(t * 18) * 0.5, 1 - Math.exp(-12 * dt));
+      }
+      if (leftArmRef.current) {
+        leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, 2.35 + Math.cos(t * 20) * 0.6, 1 - Math.exp(-12 * dt));
+        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, Math.sin(t * 18) * 0.5, 1 - Math.exp(-12 * dt));
+      }
+      if (leftLegRef.current) leftLegRef.current.rotation.x = Math.sin(t * 22) * 0.85;
+      if (rightLegRef.current) rightLegRef.current.rotation.x = -Math.sin(t * 22) * 0.85;
+      if (headRef.current) {
+        headRef.current.rotation.y = Math.sin(t * 18) * 0.3;
+        headRef.current.rotation.z = Math.cos(t * 15) * 0.15;
+      }
+
+      const stretch = 1 + Math.min(0.4, warpVelRef.current * 0.008);
+      rootRef.current.scale.set(0.42 / Math.sqrt(stretch), 0.42 / Math.sqrt(stretch), 0.42 * stretch);
     }
 
     // Project hand tip 3D position -> 2D screen coordinates for the thread
@@ -317,106 +339,26 @@ const RobloxRig = ({ phaseRef, onHandScreenPos }) => {
     }
   });
 
-  const skinColor = '#d4956a';
-  const sleeveColor = '#4a2c1d';
-  const jeansColor = '#4b6fa5';
-  const shoeColor = '#4a2c1d';
-  const hairColor = '#1a1716';
-
   return (
     <group ref={rootRef} position={[-4.8, -0.25, 0]} scale={0.42}>
       <group ref={bodyRef}>
-        {/* TORSO */}
-        <RoundedBox args={[1.1, 1.25, 0.62]} radius={0.08} smoothness={4} position={[0, 0.4, 0]}>
-          <meshStandardMaterial map={shirtTex} roughness={0.45} />
-        </RoundedBox>
-
-        {/* HEAD */}
-        <group ref={headRef} position={[0, 1.42, 0]}>
-          <RoundedBox args={[0.78, 0.78, 0.78]} radius={0.14} smoothness={4}>
-            <meshStandardMaterial color={skinColor} roughness={0.4} />
-          </RoundedBox>
-          {/* Face plane */}
-          <mesh position={[0, 0, 0.395]}>
-            <planeGeometry args={[0.66, 0.66]} />
-            <meshStandardMaterial
-              map={mood === 'surprised' ? surprisedTex : mood === 'confused' ? confusedTex : smileTex}
-              roughness={0.4}
-            />
-          </mesh>
-          {/* Curly dark hair clusters */}
-          <RoundedBox args={[0.84, 0.28, 0.84]} radius={0.1} position={[0, 0.35, -0.02]}>
-            <meshStandardMaterial color={hairColor} roughness={0.7} />
-          </RoundedBox>
-          <mesh position={[-0.24, 0.42, 0.22]}>
-            <sphereGeometry args={[0.18, 12, 12]} />
-            <meshStandardMaterial color={hairColor} roughness={0.7} />
-          </mesh>
-          <mesh position={[0.02, 0.45, 0.24]}>
-            <sphereGeometry args={[0.19, 12, 12]} />
-            <meshStandardMaterial color={hairColor} roughness={0.7} />
-          </mesh>
-          <mesh position={[0.25, 0.41, 0.21]}>
-            <sphereGeometry args={[0.17, 12, 12]} />
-            <meshStandardMaterial color={hairColor} roughness={0.7} />
-          </mesh>
-          <RoundedBox args={[0.84, 0.46, 0.22]} radius={0.06} position={[0, 0.16, -0.34]}>
-            <meshStandardMaterial color={hairColor} roughness={0.7} />
-          </RoundedBox>
-        </group>
-
-        {/* RIGHT ARM (Holds the thread & waves Hi!) */}
-        <group ref={rightArmRef} position={[-0.78, 0.9, 0]}>
-          <RoundedBox args={[0.42, 1.0, 0.44]} radius={0.08} position={[0, -0.45, 0]}>
-            <meshStandardMaterial color={sleeveColor} roughness={0.5} />
-          </RoundedBox>
-          <RoundedBox ref={handTipRef} args={[0.36, 0.32, 0.36]} radius={0.1} position={[0, -1.02, 0]}>
-            <meshStandardMaterial color={skinColor} roughness={0.4} />
-          </RoundedBox>
-        </group>
-
-        {/* LEFT ARM */}
-        <group ref={leftArmRef} position={[0.78, 0.9, 0]}>
-          <RoundedBox args={[0.42, 1.0, 0.44]} radius={0.08} position={[0, -0.45, 0]}>
-            <meshStandardMaterial color={sleeveColor} roughness={0.5} />
-          </RoundedBox>
-          <RoundedBox args={[0.36, 0.32, 0.36]} radius={0.1} position={[0, -1.02, 0]}>
-            <meshStandardMaterial color={skinColor} roughness={0.4} />
-          </RoundedBox>
-        </group>
-
-        {/* RIGHT LEG */}
-        <group ref={rightLegRef} position={[-0.28, -0.25, 0]}>
-          <RoundedBox args={[0.48, 0.95, 0.5]} radius={0.07} position={[0, -0.48, 0]}>
-            <meshStandardMaterial color={jeansColor} roughness={0.6} />
-          </RoundedBox>
-          <RoundedBox args={[0.5, 0.28, 0.58]} radius={0.06} position={[0, -1.04, 0.04]}>
-            <meshStandardMaterial color={shoeColor} roughness={0.5} />
-          </RoundedBox>
-          <RoundedBox args={[0.51, 0.1, 0.6]} radius={0.03} position={[0, -1.16, 0.04]}>
-            <meshStandardMaterial color="#ffffff" roughness={0.4} />
-          </RoundedBox>
-        </group>
-
-        {/* LEFT LEG */}
-        <group ref={leftLegRef} position={[0.28, -0.25, 0]}>
-          <RoundedBox args={[0.48, 0.95, 0.5]} radius={0.07} position={[0, -0.48, 0]}>
-            <meshStandardMaterial color={jeansColor} roughness={0.6} />
-          </RoundedBox>
-          <RoundedBox args={[0.5, 0.28, 0.58]} radius={0.06} position={[0, -1.04, 0.04]}>
-            <meshStandardMaterial color={shoeColor} roughness={0.5} />
-          </RoundedBox>
-          <RoundedBox args={[0.51, 0.1, 0.6]} radius={0.03} position={[0, -1.16, 0.04]}>
-            <meshStandardMaterial color="#ffffff" roughness={0.4} />
-          </RoundedBox>
-        </group>
+        <CartoonCharacterMesh
+          mood={mood}
+          headRef={headRef}
+          rightArmRef={rightArmRef}
+          leftArmRef={leftArmRef}
+          rightLegRef={rightLegRef}
+          leftLegRef={leftLegRef}
+          handTipRef={handTipRef}
+          showLegs={true}
+        />
       </group>
     </group>
   );
 };
 
 const RobloxLoader = ({ onComplete }) => {
-  // Phases: 'walk' (0..3.9s) -> 'turn' (3.9..4.6s) -> 'wave' (4.6..5.6s) -> 'confused' (5.6..7.0s) -> 'fall' (7.0..8.1s) -> 'reveal' (8.1..8.9s) -> done
+  // Phases: 'walk' (0..3.9s) -> 'turn' (3.9..4.6s) -> 'wave' (4.6..5.5s) -> 'confused' (5.5..6.8s) -> 'fall' (6.8..8.0s) -> 'reveal' (8.0..8.8s)
   const [phase, setPhase] = useState('walk');
   const phaseRef = useRef('walk');
   const pathRef = useRef(null);
@@ -428,10 +370,10 @@ const RobloxLoader = ({ onComplete }) => {
   useEffect(() => {
     const tTurn = setTimeout(() => setPhase('turn'), 3900);
     const tWave = setTimeout(() => setPhase('wave'), 4600);
-    const tConfused = setTimeout(() => setPhase('confused'), 5600);
-    const tFall = setTimeout(() => setPhase('fall'), 7000);
-    const tReveal = setTimeout(() => setPhase('reveal'), 8100);
-    const tDone = setTimeout(() => onComplete?.(), 8950);
+    const tConfused = setTimeout(() => setPhase('confused'), 5500);
+    const tFall = setTimeout(() => setPhase('fall'), 6800);
+    const tReveal = setTimeout(() => setPhase('reveal'), 8000);
+    const tDone = setTimeout(() => onComplete?.(), 8800);
 
     return () => {
       clearTimeout(tTurn);
@@ -449,7 +391,7 @@ const RobloxLoader = ({ onComplete }) => {
       phaseRef.current === 'wave' ||
       phaseRef.current === 'confused' ||
       phaseRef.current === 'fall' ||
-      phaseRef.current === 'exit';
+      phaseRef.current === 'reveal';
 
     // Lock the end point when the hand lets go so it drops from where he waved!
     if (!isReleased) {
@@ -474,15 +416,24 @@ const RobloxLoader = ({ onComplete }) => {
     }
   };
 
-  const isSnapped = phase === 'wave' || phase === 'confused' || phase === 'fall' || phase === 'reveal';
+  const isSnapped =
+    phase === 'wave' ||
+    phase === 'confused' ||
+    phase === 'fall' ||
+    phase === 'reveal';
+  const isFalling = phase === 'fall' || phase === 'reveal';
   const isRevealing = phase === 'reveal';
 
   return (
     <motion.div
-      initial={{ y: '0%' }}
-      animate={isRevealing ? { y: '-100%' } : { y: '0%' }}
-      transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-50 bg-[#050505] overflow-hidden select-none border-b border-cyan-400/40 shadow-[0_20px_80px_rgba(34,211,238,0.25)]"
+      initial={{ y: '0%', filter: 'blur(0px)' }}
+      animate={
+        isRevealing
+          ? { y: '-100%', filter: 'blur(6px)' }
+          : { y: '0%', filter: 'blur(0px)' }
+      }
+      transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-50 bg-[#050505] overflow-hidden select-none border-b border-white/40 shadow-[0_24px_90px_rgba(255,255,255,0.2)]"
     >
       {/* Subtle grid background */}
       <div
@@ -502,8 +453,16 @@ const RobloxLoader = ({ onComplete }) => {
         Skip →
       </button>
 
-      {/* Real 3D Three.js Canvas */}
-      <div className="absolute inset-0 z-10">
+      {/* Real 3D Three.js Canvas with Motion Blur during backward warp */}
+      <motion.div
+        className="absolute inset-0 z-10"
+        animate={
+          isFalling
+            ? { filter: 'blur(3.5px)', scale: 1.04 }
+            : { filter: 'blur(0px)', scale: 1 }
+        }
+        transition={{ duration: 0.45, ease: 'easeIn' }}
+      >
         <Canvas camera={{ position: [0, 0.2, 7.0], fov: 42 }} dpr={[1, 2]}>
           <ambientLight intensity={0.85} />
           <directionalLight position={[4, 6, 5]} intensity={1.4} color="#ffffff" />
@@ -511,7 +470,43 @@ const RobloxLoader = ({ onComplete }) => {
           <pointLight position={[2, -1, 3]} intensity={0.5} color="#a855f7" />
           <RobloxRig phaseRef={phaseRef} onHandScreenPos={handleHandScreenPos} />
         </Canvas>
-      </div>
+      </motion.div>
+
+      {/* Centered Black & White Radial Speed Streaks during backward warp */}
+      <AnimatePresence>
+        {isFalling && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
+          >
+            {Array.from({ length: 18 }).map((_, i) => {
+              const angle = i * 20;
+              return (
+                <div
+                  key={angle}
+                  style={{ transform: `rotate(${angle}deg)` }}
+                  className="absolute inset-0 flex items-center justify-center"
+                >
+                  <motion.div
+                    initial={{ x: 20, scaleX: 0.4, opacity: 0 }}
+                    animate={{ x: '55vw', scaleX: 2.2, opacity: [0, 0.9, 0] }}
+                    transition={{
+                      duration: 0.42 + (i % 3) * 0.1,
+                      delay: (i % 5) * 0.04,
+                      repeat: Infinity,
+                      ease: 'easeIn',
+                    }}
+                    className="w-28 h-[2px] rounded-full bg-gradient-to-r from-white via-neutral-300 to-transparent blur-[0.8px]"
+                  />
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Wave / Confused speech bubble */}
       <AnimatePresence>
@@ -586,9 +581,11 @@ const RobloxLoader = ({ onComplete }) => {
                       y: '85vh',
                       x: fall.dx,
                       rotate: fall.rot,
+                      scaleY: 1.35,
+                      filter: 'blur(3px)',
                       opacity: 0,
                     }
-                  : { y: 0, rotate: idx % 2 === 0 ? -3 : 3, opacity: 1 }
+                  : { y: 0, rotate: idx % 2 === 0 ? -3 : 3, scaleY: 1, filter: 'blur(0px)', opacity: 1 }
               }
               transition={
                 isSnapped

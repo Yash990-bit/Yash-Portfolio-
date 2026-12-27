@@ -46,7 +46,7 @@ const CustomCursor = () => {
         <>
             {/* Outer trailing circle */}
             <motion.div
-                className="fixed top-0 left-0 w-8 h-8 border border-cyan-400 rounded-full pointer-events-none z-[9999] mix-blend-difference"
+                className="fixed top-0 left-0 w-8 h-8 border border-cyan-400 rounded-full pointer-events-none z-[9999]"
                 style={{
                     translateX: cursorX,
                     translateY: cursorY,

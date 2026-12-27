@@ -18,6 +18,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MagicCard } from './magicui/MagicCard';
 import { BorderBeam } from './magicui/BorderBeam';
 import { NumberTicker } from './magicui/NumberTicker';
+import AboutCardPeeker from './AboutCardPeeker';
+import SectionRobloxCompanion from './SectionRobloxCompanion';
 
 const ORBIT_SKILLS = [
     { icon: SiPython, name: 'Python', color: '#3776AB' },
@@ -80,11 +82,20 @@ const RECOGNITION = [
 
 const ProfileSection = () => {
     const [activeTab, setActiveTab] = useState('recognition');
+    const [hoverCard, setHoverCard] = useState(null); // 'about' | 'recognition' | 'cp' | null
 
     const currentData = activeTab === 'education' ? EDUCATION : RECOGNITION;
+    const companionMode =
+        hoverCard === 'cp'
+            ? 'cp'
+            : activeTab === 'education'
+                ? 'education'
+                : hoverCard === 'recognition'
+                    ? 'recognition'
+                    : 'idle';
 
     return (
-        <section className="py-24 px-4 md:px-8 relative z-10 bg-black">
+        <section className="py-24 px-4 md:px-8 relative z-20 bg-transparent">
             <div className="max-w-7xl mx-auto">
 
                 {/* Section Header */}
@@ -162,9 +173,12 @@ const ProfileSection = () => {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.7 }}
-                        className="lg:col-span-7"
+                        onMouseEnter={() => setHoverCard('about')}
+                        onMouseLeave={() => setHoverCard(null)}
+                        className="lg:col-span-7 relative"
                     >
-                        <MagicCard gradientColor="#22d3ee" gradientFrom="#22d3ee" gradientTo="#a855f7" className="relative">
+                        <AboutCardPeeker isHovered={hoverCard === 'about'} />
+                        <MagicCard gradientColor="#22d3ee" gradientFrom="#22d3ee" gradientTo="#a855f7" className="relative z-10">
                             <BorderBeam size={160} duration={9} colorFrom="#22d3ee" colorTo="#a855f7" />
                             <div className="p-7 md:p-9 space-y-5">
                                 <div className="flex flex-wrap items-center gap-3">
@@ -219,8 +233,13 @@ const ProfileSection = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6 }}
-                        className="lg:col-span-7"
+                        onMouseEnter={() => setHoverCard('recognition')}
+                        onMouseLeave={() => setHoverCard(null)}
+                        className="lg:col-span-7 relative"
                     >
+                        <div className="pointer-events-none absolute -top-[88px] left-8 z-20 hidden sm:block">
+                            <SectionRobloxCompanion stateMode={companionMode} />
+                        </div>
                         <MagicCard gradientColor="#a855f7" gradientFrom="#a855f7" gradientTo="#22d3ee">
                             <div className="p-6 md:p-8">
                                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-white/10 pb-4">
@@ -312,6 +331,8 @@ const ProfileSection = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6, delay: 0.1 }}
+                        onMouseEnter={() => setHoverCard('cp')}
+                        onMouseLeave={() => setHoverCard(null)}
                         className="lg:col-span-5 space-y-6"
                     >
                         <MagicCard gradientColor="#22d3ee" gradientFrom="#22d3ee" gradientTo="#f97316" className="relative">

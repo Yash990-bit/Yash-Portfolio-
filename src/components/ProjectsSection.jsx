@@ -154,7 +154,7 @@ const ProjectsSection = () => {
     const theme = THEME_MAP[currentProject.color] || THEME_MAP.cyan;
 
     return (
-        <section className="py-24 bg-black relative z-10 overflow-hidden">
+        <section className="py-24 bg-transparent relative z-20 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
                 <div className="text-center mb-16">
                     <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">

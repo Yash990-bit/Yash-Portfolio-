@@ -193,7 +193,7 @@ const SkillsPlayground = () => {
   }, [inView]);
 
   return (
-    <section className="py-24 bg-black text-white relative overflow-hidden">
+    <section className="py-24 bg-transparent text-white relative z-20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 mb-12 text-center">
         <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
           04 — Technical Skills

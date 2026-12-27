@@ -90,7 +90,7 @@ const HIGHLIGHTS = [
 
 const OpenSourceSection = () => {
     return (
-        <section className="py-24 px-4 md:px-8 relative z-10 bg-black">
+        <section className="py-24 px-4 md:px-8 relative z-20 bg-transparent">
             <div className="max-w-7xl mx-auto">
                 <div className="text-center mb-16">
                     <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
