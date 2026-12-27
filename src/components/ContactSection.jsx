@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import AnimatedBackground from './AnimatedBackground';
 
 import { motion } from 'framer-motion';
+import { BorderBeam } from './magicui/BorderBeam';
+import { ShimmerButton } from './magicui/ShimmerButton';
 
 
 
@@ -72,10 +74,24 @@ const ContactSection = () => {
                     viewport={{ once: true }}
                     className="text-center mb-12"
                 >
+                    <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
+                        08 — Contact
+                    </p>
                     <h2 className="text-4xl md:text-6xl font-light text-white leading-tight">
-                        Ready for a chat?<br />
-                        <span className="font-semibold text-white">Send us a message!</span>
+                        Let&apos;s build something<br />
+                        <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">reliable together.</span>
                     </h2>
+                    <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-xs font-semibold">
+                        <a href="https://github.com/Yash990-bit" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/75 hover:text-white hover:border-white/30 transition-all">
+                            GitHub
+                        </a>
+                        <a href="https://www.linkedin.com/in/yash-raghubanshi-ba9ba630b/" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/75 hover:text-cyan-300 hover:border-cyan-400/40 transition-all">
+                            LinkedIn
+                        </a>
+                        <a href="/resume.html" target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/75 hover:text-purple-300 hover:border-purple-400/40 transition-all">
+                            Resume
+                        </a>
+                    </div>
                 </motion.div>
 
                 {/* Glass Form */}
@@ -97,6 +113,7 @@ const ContactSection = () => {
                     onSubmit={handleSubmit}
                     className="space-y-6 glass p-8 rounded-3xl shadow-2xl relative overflow-hidden"
                 >
+                    <BorderBeam size={200} duration={10} colorFrom="#22d3ee" colorTo="#a855f7" />
                     {/* Top Row: 3 Columns */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {/* Dropdown */}
@@ -169,31 +186,37 @@ const ContactSection = () => {
                     </motion.div>
 
                     {/* Submit Button */}
-                    <motion.button
-                        variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-                        type="submit"
-                        disabled={formStatus === 'sending'}
-                        className={`w-full py-4 rounded-xl font-bold transition-all duration-300 ${formStatus === 'success' ? 'bg-green-500 text-white' :
-                            formStatus === 'error' ? 'bg-red-500 text-white' :
-                                'bg-white text-black hover:bg-gray-200'
-                            } disabled:opacity-50 disabled:cursor-wait`}
-                    >
-                        {formStatus === 'sending' ? (
-                            <span className="flex items-center justify-center gap-2">
-                                <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Sending...
-                            </span>
-                        ) : formStatus === 'success' ? (
-                            'Message Sent Successfully!'
-                        ) : formStatus === 'error' ? (
-                            'Error Sending Message'
+                    <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}>
+                        {formStatus === 'success' || formStatus === 'error' ? (
+                            <button
+                                type="submit"
+                                className={`w-full py-4 rounded-xl font-bold transition-all duration-300 ${formStatus === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}
+                            >
+                                {formStatus === 'success' ? 'Message Sent Successfully!' : 'Error Sending Message'}
+                            </button>
                         ) : (
-                            'Submit'
+                            <ShimmerButton
+                                type="submit"
+                                disabled={formStatus === 'sending'}
+                                shimmerColor="#22d3ee"
+                                borderRadius="0.75rem"
+                                background="rgba(255, 255, 255, 0.96)"
+                                className="w-full py-4 font-bold !text-black disabled:opacity-50 disabled:cursor-wait"
+                            >
+                                {formStatus === 'sending' ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        Sending...
+                                    </span>
+                                ) : (
+                                    'Submit'
+                                )}
+                            </ShimmerButton>
                         )}
-                    </motion.button>
+                    </motion.div>
 
                 </motion.form>
 

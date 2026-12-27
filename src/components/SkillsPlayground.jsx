@@ -193,13 +193,15 @@ const SkillsPlayground = () => {
   }, [inView]);
 
   return (
-    <section id="skills" className="py-24 bg-black text-white relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 mb-16 text-center">
-        <h2 className="text-sm font-bold tracking-[0.3em] text-cyan-400 uppercase mb-4">Skills</h2>
-        <h3 className="text-4xl md:text-6xl font-bold tracking-tighter">
-          Interactive <span className="text-white/40">Playground</span>
-        </h3>
-        <p className="text-white/40 mt-6 max-w-lg mx-auto uppercase text-[10px] tracking-widest">
+    <section className="py-24 bg-black text-white relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 mb-12 text-center">
+        <p className="text-xs font-bold tracking-[0.25em] text-cyan-400 uppercase mb-3">
+          04 — Technical Skills
+        </p>
+        <h2 className="text-4xl md:text-6xl font-bold tracking-tighter">
+          Stack &amp; <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">Proficiency</span>
+        </h2>
+        <p className="text-white/45 mt-4 max-w-xl mx-auto text-sm">
           Drag, throw, and explore technical expertise
         </p>
       </div>
